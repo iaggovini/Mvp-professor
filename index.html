@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Econpel</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loading-overlay" class="loading-overlay">
+  <div class="loading-spinner">
+    <i class="ti ti-loader-2"></i>
+    <span>Conectando ao banco de dados...</span>
+  </div>
+</div>
+
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <i class="ti ti-shopping-cart"></i>
+      <span>Econpel</span>
+    </div>
+    <p class="login-subtitulo">Mercadinho e Papelaria</p>
+    <h2>Entrar</h2>
+    <div class="form-row">
+      <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário" autocomplete="username"></div>
+      <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password"></div>
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()"><i class="ti ti-login"></i> Entrar</button>
+    <div id="login-error" class="error-msg"></div>
+  </div>
+</div>
+
+<div class="app-shell">
+<header class="top-header hidden">
+  <div class="brand">
+    <h1><i class="ti ti-building-store"></i> Econpel</h1>
+  </div>
+
+  <div class="backup-bar">
+    <span><i class="ti ti-database"></i> Backup dos dados</span>
+    <div class="backup-actions">
+      <span id="logged-user-info" class="logged-user-info"></span>
+      <button id="logout-button" class="btn btn-secondary btn-sm" onclick="logout()" style="display:none">
+        <i class="ti ti-exit"></i> Sair
+      </button>
+      <button id="theme-toggle" class="btn btn-sm" onclick="toggleTheme()">
+        <i class="ti ti-sun"></i> Tema claro
+      </button>
+      <span id="sync-status"></span>
+      <button class="btn btn-success btn-sm" onclick="exportarDados()">
+        <i class="ti ti-download"></i> Exportar dados
+      </button>
+      <button class="btn btn-sm btn-accent" onclick="document.getElementById('importar-input').click()">
+        <i class="ti ti-upload"></i> Importar dados
+      </button>
+      <button class="btn btn-sm" onclick="abrirLixeira()" style="position:relative">
+        <i class="ti ti-trash"></i> Lixeira
+        <span id="lixeira-badge" class="lixeira-badge" style="display:none"></span>
+      </button>
+    </div>
+    <input type="file" id="importar-input" accept=".json" style="display:none" onchange="importarDados(this)">
+  </div>
+</header>
+
+<div id="backup-warning" class="backup-warning-banner" style="display:none">
+  <i class="ti ti-alert-triangle"></i>
+  <span id="backup-warning-text"></span>
+</div>
+
+<div class="layout hidden">
+  <aside class="sidebar">
+    <div class="sidebar-title">Navegação</div>
+    <nav class="nav">
+      <button class="active" data-label="Financeiro" title="Financeiro" aria-label="Abrir financeiro" onclick="showSection('financeiro', this)"><i class="ti ti-cash"></i></button>
+      <button data-label="Vendas" title="Vendas" aria-label="Abrir vendas" onclick="showSection('vendas', this)"><i class="ti ti-shopping-cart"></i></button>
+      <button data-label="Estoque" title="Estoque" aria-label="Abrir estoque" onclick="showSection('estoque', this)"><i class="ti ti-package"></i></button>
+      <button data-label="Fiados" title="Fiados" aria-label="Abrir fiados" onclick="showSection('fiados', this)"><i class="ti ti-wallet"></i></button>
+      <button data-label="Produtos" title="Produtos" aria-label="Abrir produtos" onclick="showSection('produtos', this)"><i class="ti ti-tag"></i></button>
+      <button data-label="Relatório" title="Relatório" aria-label="Abrir relatório" onclick="showSection('relatorio', this)"><i class="ti ti-chart-bar"></i></button>
+      <button data-label="Clientes" title="Clientes" aria-label="Abrir clientes" onclick="showSection('clientes', this)"><i class="ti ti-users"></i></button>
+    </nav>
+  </aside>
+
+  <main class="main-content app">
+
+  <!-- ── FINANCEIRO ── -->
+  <div id="sec-financeiro" class="section active">
+    <div class="page-heading">
+      <div>
+        <h2>Financeiro</h2>
+        <p>Acompanhe entradas, saídas, saldo e lançamentos por período.</p>
+      </div>
+      <i class="ti ti-cash"></i>
+    </div>
+    <div class="cards-grid" id="cards-financeiro"></div>
+
+    <div class="filtro-bar">
+      <div class="form-group"><label>De</label><input type="date" id="fin-filtro-de"></div>
+      <div class="form-group"><label>Até</label><input type="date" id="fin-filtro-ate"></div>
+      <div class="form-group">
+        <label>Tipo</label>
+        <select id="fin-filtro-tipo">
+          <option value="">Todos</option>
+          <option value="Entrada">Entradas</option>
+          <option value="Saída">Saídas</option>
+        </select>
+      </div>
+      <button class="btn btn-sm" onclick="renderFinanceiro()"><i class="ti ti-filter"></i> Filtrar</button>
+      <button class="btn btn-sm" onclick="limparFiltroFin()"><i class="ti ti-x"></i> Limpar</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="ti ti-plus"></i> Novo lançamento</div>
+      <div class="form-row">
+        <div class="form-group"><label>Data</label><input type="date" id="fin-data"></div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="fin-tipo"><option>Entrada</option><option>Saída</option></select>
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="fin-cat">
+            <option>Venda</option><option>Serviço</option><option>Estoque</option>
+            <option>Despesa Fixa</option><option>Despesa Variável</option><option>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Descrição</label><input type="text" id="fin-desc" placeholder="Ex: Venda de camiseta azul"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Valor (R$)</label><input type="number" id="fin-valor" placeholder="0,00" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="form-group">
+          <label>Forma de pagamento</label>
+          <select id="fin-pag">
+            <option>Dinheiro</option><option>Pix</option><option>Cartão de Débito</option>
+            <option>Cartão de Crédito</option><option>Boleto</option><option>Fiado</option>
+          </select>
+        </div>
+      </div>
+      <div id="lanc-edit-banner" class="edit-banner" style="display:none"></div>
+      <button class="btn btn-primary" id="lanc-submit-button" onclick="addLancamento()"><i class="ti ti-plus"></i> Adicionar</button>
+      <button class="btn btn-secondary btn-cancel-edit" id="lanc-cancel-edit" onclick="cancelEditLancamento()" style="display:none">Cancelar edição</button>
+    </div>
+
+    <div class="card">
+      <div class="topo-acoes">
+        <div class="section-title" style="margin:0"><i class="ti ti-list"></i> Lançamentos</div>
+        <button class="btn btn-success btn-sm" onclick="exportarPDF('financeiro')"><i class="ti ti-file-download"></i> PDF</button>
+      </div>
+      <div class="tbl-wrap" id="tabela-lancamentos"></div>
+    </div>
+  </div>
+
+  <!-- ── VENDAS ── -->
+  <div id="sec-vendas" class="section">
+    <div class="page-heading">
+      <div>
+        <h2>Vendas</h2>
+        <p>Monte o carrinho, calcule desconto e finalize o atendimento no PDV.</p>
+      </div>
+      <i class="ti ti-shopping-cart"></i>
+    </div>
+    <div class="cards-grid" id="cards-vendas"></div>
+
+    <div class="filtro-bar">
+      <div class="form-group"><label>De</label><input type="date" id="venda-filtro-de"></div>
+      <div class="form-group"><label>Até</label><input type="date" id="venda-filtro-ate"></div>
+      <div class="form-group">
+        <label>Pagamento</label>
+        <select id="venda-filtro-pag">
+          <option value="">Todos</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="PIX">PIX</option>
+          <option value="Cartão de Débito">Cartão de Débito</option>
+          <option value="Cartão de Crédito">Cartão de Crédito</option>
+          <option value="Fiado">Fiado</option>
+        </select>
+      </div>
+      <button class="btn btn-sm" onclick="renderVendas()"><i class="ti ti-filter"></i> Filtrar</button>
+      <button class="btn btn-sm" onclick="limparFiltroVendas()"><i class="ti ti-x"></i> Limpar</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="ti ti-shopping-cart"></i> PDV — Nova venda</div>
+
+      <div class="form-row">
+        <div class="form-group" style="grid-column:span 2">
+          <label>Produto</label>
+          <div class="pdv-search-wrap">
+            <input type="text" id="venda-produto-busca" placeholder="Digite o nome do produto..." autocomplete="off" oninput="filtrarProdutosPDV()" onfocus="filtrarProdutosPDV()">
+            <div id="venda-produto-dropdown" class="pdv-dropdown" style="display:none"></div>
+          </div>
+          <input type="hidden" id="venda-produto">
+          <span id="venda-prod-info" class="venda-prod-info"></span>
+        </div>
+        <div class="form-group">
+          <label>Quantidade</label>
+          <input type="number" id="venda-qty" value="1" min="1" inputmode="numeric">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addItemCarrinho()"><i class="ti ti-plus"></i> Adicionar ao carrinho</button>
+
+      <div class="carrinho-wrap">
+        <div class="carrinho-header">
+          <span><i class="ti ti-basket"></i> Carrinho</span>
+          <button class="btn btn-mini" onclick="limparCarrinho()"><i class="ti ti-trash"></i> Limpar</button>
+        </div>
+        <div id="carrinho-itens"></div>
+
+        <div class="venda-resumo">
+          <div class="resumo-row">
+            <span>Subtotal</span>
+            <span id="venda-subtotal">R$ 0,00</span>
+          </div>
+          <div class="resumo-row">
+            <span>Desconto (R$)</span>
+            <input type="number" id="venda-desconto" min="0" step="0.01" placeholder="0,00"
+                   class="input-desconto"
+                   oninput="renderCarrinho()">
+          </div>
+          <div class="resumo-row total-row">
+            <span>Total</span>
+            <span id="venda-total-display">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="venda-pagamento-wrap">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Forma de pagamento</label>
+            <select id="venda-pagamento" onchange="updateTrocoDisplay()">
+              <option>Dinheiro</option>
+              <option>PIX</option>
+              <option>Cartão de Débito</option>
+              <option>Cartão de Crédito</option>
+              <option>Fiado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Observação</label>
+            <input type="text" id="venda-obs" placeholder="Opcional">
+          </div>
+        </div>
+
+        <div id="troco-row" class="form-row">
+          <div class="form-group">
+            <label>Valor recebido (R$)</label>
+            <input type="number" id="venda-recebido" min="0" step="0.01" placeholder="0,00" inputmode="decimal" oninput="calcTroco()">
+          </div>
+          <div class="form-group">
+            <label>Troco</label>
+            <div class="troco-valor-box"><span id="troco-valor">R$ 0,00</span></div>
+          </div>
+        </div>
+
+        <div id="venda-cliente-row" style="display:none">
+          <div class="form-group">
+            <label>Nome do cliente (fiado)</label>
+            <input list="venda-clientes-list" id="venda-cliente" placeholder="Nome do cliente">
+            <datalist id="venda-clientes-list"></datalist>
+          </div>
+        </div>
+      </div>
+
+      <p class="kb-hint"><i class="ti ti-keyboard"></i> <kbd>Enter</kbd> seleciona produto &nbsp;·&nbsp; <kbd>Enter</kbd> na qtd adiciona &nbsp;·&nbsp; <kbd>Ctrl+Enter</kbd> finaliza</p>
+      <button class="btn btn-success venda-finalizar-btn" onclick="finalizarVenda()">
+        <i class="ti ti-check"></i> Finalizar venda
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="topo-acoes">
+        <div class="section-title" style="margin:0"><i class="ti ti-history"></i> Histórico de vendas</div>
+        <button class="btn btn-success btn-sm" onclick="exportarPDF('vendas')"><i class="ti ti-file-download"></i> PDF</button>
+      </div>
+      <div class="tbl-wrap" id="tabela-vendas"></div>
+    </div>
+  </div>
+
+  <!-- ── ESTOQUE ── -->
+  <div id="sec-estoque" class="section">
+    <div class="page-heading">
+      <div>
+        <h2>Estoque</h2>
+        <p>Registre entradas, saídas e ajustes para manter a quantidade atual confiável.</p>
+      </div>
+      <i class="ti ti-package"></i>
+    </div>
+    <div class="card">
+      <div class="section-title"><i class="ti ti-plus"></i> Movimentação de estoque</div>
+      <div class="form-row">
+        <div class="form-group"><label>Produto</label><select id="est-produto"><option value="">Selecione...</option></select></div>
+        <div class="form-group">
+          <label>Movimento</label>
+          <select id="est-tipo">
+            <option value="entrada">Entrada (compra)</option>
+            <option value="saida">Saída (venda)</option>
+            <option value="ajuste">Ajuste</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Quantidade</label><input type="number" id="est-qty" min="1" placeholder="0" inputmode="numeric"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Observação</label><input type="text" id="est-obs" placeholder="Opcional"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addMovEstoque()"><i class="ti ti-check"></i> Registrar</button>
+    </div>
+    <div class="card">
+      <div class="topo-acoes">
+        <div class="section-title" style="margin:0"><i class="ti ti-list"></i> Situação atual</div>
+        <button class="btn btn-success btn-sm" onclick="exportarPDF('estoque')"><i class="ti ti-file-download"></i> PDF</button>
+      </div>
+      <div class="tbl-wrap" id="tabela-estoque"></div>
+    </div>
+  </div>
+
+  <!-- ── FIADOS ── -->
+  <div id="sec-fiados" class="section">
+    <div class="page-heading">
+      <div>
+        <h2>Fiados</h2>
+        <p>Controle compras em aberto, pagamentos e histórico por cliente.</p>
+      </div>
+      <i class="ti ti-wallet"></i>
+    </div>
+    <div class="cards-grid" id="cards-fiados"></div>
+    <div class="card">
+      <div class="section-title"><i class="ti ti-plus"></i> Registrar fiado</div>
+      <div class="form-row">
+        <div class="form-group"><label>Cliente</label>
+          <input list="fiado-clientes" id="fiado-cliente" placeholder="Nome do cliente">
+          <datalist id="fiado-clientes"></datalist>
+        </div>
+        <div class="form-group"><label>Valor (R$)</label><input type="number" id="fiado-valor" min="0" step="0.01" placeholder="0,00" inputmode="decimal"></div>
+        <div class="form-group"><label>Data</label><input type="date" id="fiado-data"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="grid-column:span 2"><label>Descrição</label><input type="text" id="fiado-desc" placeholder="Ex: Compras a prazo"></div>
+      </div>
+
+      <div class="fiado-produtos-header">
+        <span><i class="ti ti-package"></i> Mercadorias (opcional)</span>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="grid-column:span 2">
+          <label>Produto</label>
+          <div class="pdv-search-wrap" id="fiado-prod-search-wrap">
+            <input type="text" id="fiado-produto-busca" placeholder="Buscar produto..." autocomplete="off"
+                   oninput="filtrarProdutosFiado()" onfocus="filtrarProdutosFiado()">
+            <div id="fiado-produto-dropdown" class="pdv-dropdown" style="display:none"></div>
+          </div>
+          <input type="hidden" id="fiado-produto">
+        </div>
+        <div class="form-group">
+          <label>Qtd</label>
+          <input type="number" id="fiado-qty" value="1" min="1" inputmode="numeric">
+        </div>
+        <div class="form-group" style="justify-content:flex-end; padding-top:1.6rem">
+          <button class="btn btn-sm" onclick="addItemFiadoCarrinho()"><i class="ti ti-plus"></i> Adicionar</button>
+        </div>
+      </div>
+      <div id="fiado-carrinho-wrap" class="fiado-carrinho-wrap" style="display:none">
+        <div id="fiado-carrinho-display"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status</label>
+          <select id="fiado-pago">
+            <option value="false">Em aberto</option>
+            <option value="true">Pago</option>
+          </select>
+        </div>
+      </div>
+      <div id="fiado-edit-banner" class="edit-banner" style="display:none"></div>
+      <button class="btn btn-primary" id="fiado-submit-button" onclick="addFiado()"><i class="ti ti-plus"></i> Adicionar fiado</button>
+      <button class="btn btn-secondary btn-cancel-edit" id="fiado-cancel-edit" onclick="cancelEditFiado()" style="display:none">Cancelar edição</button>
+    </div>
+    <div class="card">
+      <div class="topo-acoes">
+        <div class="section-title" style="margin:0"><i class="ti ti-list"></i> Lista de fiados</div>
+        <div>
+          <input type="text" id="fiado-filtro-cliente" placeholder="Buscar cliente..." oninput="renderFiados()" style="width:180px">
+          <select id="fiado-filtro-status" onchange="renderFiados()">
+            <option value="">Todos</option>
+            <option value="false">Em aberto</option>
+            <option value="true">Pagos</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap" id="tabela-fiados"></div>
+    </div>
+  </div>
+
+  <!-- ── PRODUTOS ── -->
+  <div id="sec-produtos" class="section">
+    <div class="page-heading">
+      <div>
+        <h2>Produtos</h2>
+        <p>Cadastre preços, margens e níveis mínimos para abastecer o PDV.</p>
+      </div>
+      <i class="ti ti-tag"></i>
+    </div>
+    <div class="card">
+      <div class="topo-acoes">
+        <div class="section-title" style="margin:0"><i class="ti ti-plus"></i> Cadastrar produto</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="baixarModeloCSV()"><i class="ti ti-table-export"></i> Modelo CSV</button>
+          <button class="btn btn-sm btn-accent" onclick="document.getElementById('csv-produtos-input').click()"><i class="ti ti-file-upload"></i> Importar CSV</button>
+          <input type="file" id="csv-produtos-input" accept=".csv,.txt" style="display:none" onchange="importarProdutosCSV(this)">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="grid-column:span 2"><label>Nome</label><input type="text" id="prod-nome" placeholder="Ex: Camiseta branca M"></div>
+        <div class="form-group"><label>Categoria</label><input type="text" id="prod-cat" placeholder="Ex: Roupas"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Preço de custo (R$)</label><input type="number" id="prod-custo" min="0" step="0.01" placeholder="0,00" inputmode="decimal"></div>
+        <div class="form-group"><label>Preço de venda (R$)</label><input type="number" id="prod-venda" min="0" step="0.01" placeholder="0,00" inputmode="decimal"></div>
+        <div class="form-group"><label>Estoque mínimo</label><input type="number" id="prod-min" min="0" placeholder="5" inputmode="numeric"></div>
+        <div class="form-group"><label>Estoque inicial</label><input type="number" id="prod-ini" min="0" placeholder="0" inputmode="numeric"></div>
+      </div>
+      <button class="btn btn-primary" id="prod-submit-button" onclick="addProduto()"><i class="ti ti-plus"></i> Cadastrar</button>
+      <button class="btn btn-secondary btn-cancel-edit" id="prod-cancel-edit" onclick="cancelEditProduto()" style="display:none">Cancelar edição</button>
+    </div>
+    <div class="card">
+      <div class="topo-acoes">
+        <div class="section-title" style="margin:0"><i class="ti ti-tag"></i> Produtos cadastrados</div>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <button class="btn btn-danger btn-sm" id="btn-excluir-lote" onclick="excluirProdutosEmLote()" style="display:none"><i class="ti ti-trash"></i> Excluir selecionados</button>
+          <button class="btn btn-success btn-sm" onclick="exportarPDF('produtos')"><i class="ti ti-file-download"></i> PDF</button>
+        </div>
+      </div>
+      <div class="tbl-wrap" id="tabela-produtos"></div>
+    </div>
+  </div>
+
+  <!-- ── CLIENTES ── -->
+  <div id="sec-clientes" class="section">
+    <div class="page-heading">
+      <div>
+        <h2>Clientes</h2>
+        <p>Cadastre e gerencie a carteira de clientes da loja.</p>
+      </div>
+      <i class="ti ti-users"></i>
+    </div>
+    <div class="cards-grid" id="cards-clientes"></div>
+    <div class="card">
+      <div class="section-title"><i class="ti ti-plus"></i> Cadastrar cliente</div>
+      <div class="form-row">
+        <div class="form-group" style="grid-column:span 2"><label>Nome</label><input type="text" id="cli-nome" placeholder="Nome completo"></div>
+        <div class="form-group"><label>Telefone</label><input type="text" id="cli-tel" placeholder="(11) 99999-9999" inputmode="tel"></div>
+      </div>
+      <div id="cli-edit-banner" class="edit-banner" style="display:none"></div>
+      <button class="btn btn-primary" id="cli-submit-button" onclick="addCliente()"><i class="ti ti-plus"></i> Cadastrar</button>
+      <button class="btn btn-secondary btn-cancel-edit" id="cli-cancel-edit" onclick="cancelEditCliente()" style="display:none">Cancelar edição</button>
+    </div>
+    <div class="card">
+      <div class="section-title"><i class="ti ti-users"></i> Clientes cadastrados</div>
+      <div class="tbl-wrap" id="tabela-clientes"></div>
+    </div>
+  </div>
+
+  <!-- ── RELATÓRIO ── -->
+  <div id="sec-relatorio" class="section">
+    <div class="page-heading">
+      <div>
+        <h2>Relatório</h2>
+        <p>Veja resultado financeiro por período, categorias e alertas de estoque.</p>
+      </div>
+      <i class="ti ti-chart-bar"></i>
+    </div>
+    <div class="filtro-bar">
+      <div class="form-group"><label>De</label><input type="date" id="rel-filtro-de"></div>
+      <div class="form-group"><label>Até</label><input type="date" id="rel-filtro-ate"></div>
+      <button class="btn btn-sm" onclick="renderRelatorio()"><i class="ti ti-filter"></i> Filtrar</button>
+      <button class="btn btn-sm" onclick="limparFiltroRel()"><i class="ti ti-x"></i> Limpar</button>
+      <button class="btn btn-success btn-sm" style="margin-left:auto" onclick="exportarPDF('relatorio')"><i class="ti ti-file-download"></i> PDF</button>
+    </div>
+    <div class="cards-grid" id="cards-relatorio"></div>
+    <div class="card">
+      <div class="section-title"><i class="ti ti-chart-bar"></i> Por categoria</div>
+      <div id="chart-cat"></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><i class="ti ti-alert-triangle"></i> Estoque baixo</div>
+      <div class="tbl-wrap" id="estoque-baixo"></div>
+    </div>
+  </div>
+
+</main>
+</div>
+</div>
+
+<div id="modal-lixeira" class="modal-overlay" style="display:none" onclick="if(event.target===this)fecharLixeira()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><i class="ti ti-trash"></i> Lixeira</div>
+      <div class="modal-actions">
+        <button class="btn btn-danger btn-sm" onclick="esvaziarLixeira()"><i class="ti ti-trash-x"></i> Esvaziar</button>
+        <button class="btn btn-sm" onclick="fecharLixeira()"><i class="ti ti-x"></i> Fechar</button>
+      </div>
+    </div>
+    <p class="modal-description">Itens excluídos nos últimos 30 dias. Clique em "Restaurar" para recuperar.</p>
+    <div id="lixeira-lista"></div>
+  </div>
+</div>
+
+<div id="modal-confirm" class="modal-overlay" style="display:none" onclick="if(event.target===this) closeConfirmDialog()">
+  <div class="modal-box modal-confirm-box">
+    <div class="modal-header">
+      <div class="modal-title"><i class="ti ti-alert-circle"></i> Confirmação</div>
+      <div class="modal-actions">
+        <button id="confirm-cancel-button" class="btn btn-secondary btn-sm" onclick="closeConfirmDialog()"><i class="ti ti-x"></i> Cancelar</button>
+      </div>
+    </div>
+    <p id="confirm-text" class="modal-description"></p>
+    <div class="modal-footer">
+      <button id="confirm-ok-button" class="btn btn-danger btn-sm" onclick="runConfirmAction()"><i class="ti ti-check"></i> Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-comprovante" class="modal-overlay" style="display:none" onclick="if(event.target===this)fecharComprovante()">
+  <div class="modal-box modal-comprovante-box">
+    <div class="modal-header no-print">
+      <div class="modal-title"><i class="ti ti-receipt"></i> Comprovante de Venda</div>
+      <div class="modal-actions">
+        <button class="btn btn-success btn-sm" onclick="imprimirComprovante()"><i class="ti ti-printer"></i> Imprimir</button>
+        <button class="btn btn-sm" onclick="fecharComprovante()"><i class="ti ti-x"></i> Fechar</button>
+      </div>
+    </div>
+    <div id="comprovante-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "scripts": {
+    "test": "npm run test:all",
+    "test:quick": "npm run test:syntax && npm run test:smoke",
+    "test:all": "npm run test:quick && npm run test:e2e",
+    "test:syntax": "node --check app.js",
+    "test:smoke": "node smoke-test.js",
+    "test:e2e": "playwright test",
+    "test:supabase": "node supabase-check.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.53.0"
+  }
+}

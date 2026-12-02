@@ -1,0 +1,279 @@
+{
+  "lancamentos": [
+    {
+      "id": 7001,
+      "data": "2026-12-01",
+      "tipo": "Entrada",
+      "cat": "Venda",
+      "desc": "Venda: 1x Arroz 5 kg, 1x Café 500 g",
+      "valor": 48.4,
+      "pag": "PIX",
+      "vendaId": 9001
+    },
+    {
+      "id": 7002,
+      "data": "2026-12-01",
+      "tipo": "Entrada",
+      "cat": "Venda",
+      "desc": "Venda: 2x Caderno 10 matérias",
+      "valor": 40,
+      "pag": "Dinheiro",
+      "vendaId": 9002
+    },
+    {
+      "id": 7003,
+      "data": "2026-11-28",
+      "tipo": "Saída",
+      "cat": "Estoque",
+      "desc": "Compra de canetas",
+      "valor": 40,
+      "pag": "PIX"
+    },
+    {
+      "id": 7004,
+      "data": "2026-11-30",
+      "tipo": "Saída",
+      "cat": "Despesa Fixa",
+      "desc": "Conta de energia",
+      "valor": 182.35,
+      "pag": "Boleto"
+    },
+    {
+      "id": 7005,
+      "data": "2026-11-29",
+      "tipo": "Entrada",
+      "cat": "Serviço",
+      "desc": "Impressões e cópias",
+      "valor": 35,
+      "pag": "Dinheiro"
+    }
+  ],
+  "produtos": [
+    {
+      "id": 1,
+      "nome": "Arroz 5 kg",
+      "cat": "Mercearia",
+      "custo": 22,
+      "venda": 28.9,
+      "min": 5,
+      "estoqueInicial": 18
+    },
+    {
+      "id": 2,
+      "nome": "Feijão carioca 1 kg",
+      "cat": "Mercearia",
+      "custo": 6.5,
+      "venda": 8.99,
+      "min": 6,
+      "estoqueInicial": 4
+    },
+    {
+      "id": 3,
+      "nome": "Café 500 g",
+      "cat": "Mercearia",
+      "custo": 14,
+      "venda": 19.5,
+      "min": 4,
+      "estoqueInicial": 12
+    },
+    {
+      "id": 4,
+      "nome": "Caderno 10 matérias",
+      "cat": "Papelaria",
+      "custo": 12,
+      "venda": 21.9,
+      "min": 3,
+      "estoqueInicial": 9
+    },
+    {
+      "id": 5,
+      "nome": "Caneta azul",
+      "cat": "Papelaria",
+      "custo": 1,
+      "venda": 2.5,
+      "min": 20,
+      "estoqueInicial": 60
+    },
+    {
+      "id": 6,
+      "nome": "Cola branca 90 g",
+      "cat": "Papelaria",
+      "custo": 2.2,
+      "venda": 4.5,
+      "min": 5,
+      "estoqueInicial": 0
+    },
+    {
+      "id": 7,
+      "nome": "Refrigerante 2 L",
+      "cat": "Bebidas",
+      "custo": 6,
+      "venda": 9.5,
+      "min": 6,
+      "estoqueInicial": 24
+    }
+  ],
+  "movEstoque": [
+    {
+      "id": 8001,
+      "prodId": 1,
+      "tipo": "saida",
+      "qty": 1,
+      "obs": "Venda #9001",
+      "data": "2026-12-01",
+      "vendaId": 9001
+    },
+    {
+      "id": 8002,
+      "prodId": 3,
+      "tipo": "saida",
+      "qty": 1,
+      "obs": "Venda #9001",
+      "data": "2026-12-01",
+      "vendaId": 9001
+    },
+    {
+      "id": 8003,
+      "prodId": 4,
+      "tipo": "saida",
+      "qty": 2,
+      "obs": "Venda #9002",
+      "data": "2026-12-01",
+      "vendaId": 9002
+    },
+    {
+      "id": 8004,
+      "prodId": 7,
+      "tipo": "saida",
+      "qty": 2,
+      "obs": "Venda #9003",
+      "data": "2026-12-02",
+      "vendaId": 9003
+    },
+    {
+      "id": 8005,
+      "prodId": 5,
+      "tipo": "entrada",
+      "qty": 40,
+      "obs": "Compra fornecedor",
+      "data": "2026-11-28"
+    }
+  ],
+  "fiados": [
+    {
+      "id": 5001,
+      "cliente": "Maria Souza",
+      "clienteId": 6001,
+      "desc": "Venda: 2x Refrigerante 2 L",
+      "valor": 19,
+      "data": "2026-12-02",
+      "pago": false,
+      "vendaId": 9003
+    },
+    {
+      "id": 5002,
+      "cliente": "Maria Souza",
+      "clienteId": 6001,
+      "desc": "Pão e leite",
+      "valor": 12.5,
+      "data": "2026-11-27",
+      "pago": true
+    },
+    {
+      "id": 5003,
+      "cliente": "José Lima",
+      "clienteId": 6002,
+      "desc": "Material escolar",
+      "valor": 37.4,
+      "data": "2026-11-25",
+      "pago": false
+    }
+  ],
+  "clientes": [
+    {
+      "id": 6001,
+      "nome": "Maria Souza",
+      "telefone": "(86) 99812-3344",
+      "criado_em": "2026-11-10"
+    },
+    {
+      "id": 6002,
+      "nome": "José Lima",
+      "telefone": "(86) 99455-1020",
+      "criado_em": "2026-11-12"
+    }
+  ],
+  "vendas": [
+    {
+      "id": 9001,
+      "data": "2026-12-01",
+      "itens": [
+        {
+          "prodId": 1,
+          "nome": "Arroz 5 kg",
+          "qty": 1,
+          "precoUnit": 28.9,
+          "total": 28.9
+        },
+        {
+          "prodId": 3,
+          "nome": "Café 500 g",
+          "qty": 1,
+          "precoUnit": 19.5,
+          "total": 19.5
+        }
+      ],
+      "subtotal": 48.4,
+      "desconto": 0,
+      "total": 48.4,
+      "pagamento": "PIX",
+      "valorPago": 48.4,
+      "troco": 0,
+      "cliente": "",
+      "obs": ""
+    },
+    {
+      "id": 9002,
+      "data": "2026-12-01",
+      "itens": [
+        {
+          "prodId": 4,
+          "nome": "Caderno 10 matérias",
+          "qty": 2,
+          "precoUnit": 21.9,
+          "total": 43.8
+        }
+      ],
+      "subtotal": 43.8,
+      "desconto": 3.8,
+      "total": 40,
+      "pagamento": "Dinheiro",
+      "valorPago": 50,
+      "troco": 10,
+      "cliente": "",
+      "obs": ""
+    },
+    {
+      "id": 9003,
+      "data": "2026-12-02",
+      "itens": [
+        {
+          "prodId": 7,
+          "nome": "Refrigerante 2 L",
+          "qty": 2,
+          "precoUnit": 9.5,
+          "total": 19
+        }
+      ],
+      "subtotal": 19,
+      "desconto": 0,
+      "total": 19,
+      "pagamento": "Fiado",
+      "valorPago": 19,
+      "troco": 0,
+      "cliente": "Maria Souza",
+      "obs": ""
+    }
+  ],
+  "lixeira": []
+}
